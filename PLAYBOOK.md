@@ -73,6 +73,25 @@ data → FAQ → Recommended (links to related live articles).
   phrase fell from ~300 uses a year to ~70). If it depends on the definition, drop the claim.
 - **Check a drop against every record type** before calling it a drop. The work may have moved to
   another category.
+- **Joining two agencies' records needs its own checks.** Matching damage-inspection points to permits
+  by parcel number missed rebuilds where the agencies gave one lot different parcel numbers; an address
+  fallback (number + street name, direction and type dropped, one unique hit only) recovered them. Read
+  every fallback match.
+- **The obvious category is not the whole population.** Most rebuilds were "new single-family house"
+  permits, but some were duplexes, a house filed with an ADU under the ADU category, or additions that
+  kept part of the old structure. List every permit on the affected parcels by type before fixing the
+  definition.
+- **Compare durations only within the same eligibility window.** Rebuild applications could not predate
+  the disaster, while the comparison group included applications years older, which made rebuilds look
+  twice as fast. Limit both sides to applications filed after the start date. Both medians then drift
+  up over time (older applications become possible), so do not report a trend from them.
+- **Count by the event date when a program relabels old records.** The first finished rebuild was on an
+  application filed before the disaster and relabelled afterwards.
+- **Do not compare across sources whose definitions differ.** A damage team's one-story/multi-story label
+  disagreed with the city's own earlier records on about one parcel in four, so a striking "one-story
+  houses come back two-story" figure was dropped.
+- **Ground totals against the agencies' own published figures** (incident totals, officials' counts) and
+  say why any gap exists.
 
 ## 3. Verification
 
@@ -159,5 +178,9 @@ data → FAQ → Recommended (links to related live articles).
 - Cite primary sources and attribute every figure in the text.
 - If your own network can't load the live site (an ISP filter, a security product), check it through
   the scraping API with caching off (`maxAge: 0`) rather than trusting a cached copy.
+- Python's `round()` rounds halves to the even number (22.5 → 22) and JavaScript's `Math.round` rounds
+  them up. A cross-check in one language against the other must round half up.
+- Files under a cloud-synced folder can be offloaded ("dataless" in `ls -lO`). A build then hangs with no
+  error while it waits for them. Find them with `find . -flags +dataless` and read them one at a time.
 - Node: never spread a large array into `Math.max(...rows)`. Past ~100k items it overflows the call
   stack. Use `reduce`.

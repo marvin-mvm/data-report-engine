@@ -1,6 +1,6 @@
 # Example adapters: City of Los Angeles building permits
 
-Nine complete dataset scripts, each behind a published report. They show the method at full depth:
+Ten complete dataset scripts, each behind a published report. They show the method at full depth:
 each one documents its traps in its header comment, and every rule in it was hand-audited on
 random samples and reproduced by an independent re-implementation before publishing.
 
@@ -22,8 +22,9 @@ run, because regenerating in place without regenerating the article desyncs the 
 | `la-adu-permit-data.mjs` | Every way an ADU is permitted (new building, garage or other conversion, addition, built with a new house) | A unit-count field holds square footage typed in as units (cap it, require a plural description); ADU type read from free text, where a simple rule beat a clause parser; state progress-report totals re-report earlier permits, so only issue-year figures are quoted |
 | `la-sb9-data.mjs` | Permits under a state lot-split / two-unit law | No field for the law: found from about ten spellings in the description, including run-on text (end the bill number with `(?!\d)`, never `\b`) and typos, so counts are a floor; zone codes carry prefixes like `(T)(Q)RE20-1`; an existing unit re-designated counts zero; lot splits are planning maps, not building permits |
 | `la-remodel-permit-data.mjs` | Remodel permits on houses, sorted into six overlapping kinds of work | A disaster-program label marks eligibility, not damage; express-permit boilerplate states rules, not the house's location; combined permits list several jobs; substrings hide in other words (`RE ROOF` in `ENTIRE ROOF`) yet run-on text must still match; same-parcel repeats merged within 180 days; area-name ties broken by frequency |
+| `la-palisades-rebuild-data.mjs` | Wildfire rebuild progress: lots where a house burned (state damage-inspection points) matched to new permits | Joins three sources (state damage points with parcel numbers, the city boundary, permits). The unit is the parcel, not the city's rebuild label; some rebuilds are filed as duplexes, house + ADU permits or additions; the two agencies sometimes give one lot different parcel numbers (address fallback); count by issue date when old applications were relabelled; compare approval times only between applications filed after the disaster; never compare a rebuild's stories with the damage team's story label |
 
-`--audit` (pool, addition, ADU, SB 9 and remodel scripts) prints random classification samples. Read them after any
+`--audit` (pool, addition, ADU, SB 9, remodel and rebuild scripts) prints random classification samples. Read them after any
 change to a rule.
 
 To adapt one to another city: swap the API URL, then redo the field checks from scratch. Field
