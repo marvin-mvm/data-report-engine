@@ -24,7 +24,7 @@ publishing a wrong number.
 | `report-kit/report_kit.py` | Chart, table, FAQ and JSON-LD helpers, plus `claim()` guards. Standard library only. |
 | `report-kit/example/` | A worked `build_row.py` on fictional sample data. |
 | `adapters/socrata.mjs` | Paged queries against any Socrata open-data portal, plus CSV and stats helpers. |
-| `examples/la-building-permits/` | Six complete dataset scripts on LA permit data, with their traps documented. |
+| `examples/la-building-permits/` | Nine complete dataset scripts on LA permit data, with their traps documented. |
 | `tools/cover.py` | Downscales a generated cover to a 1400px webp. |
 
 ## Setup

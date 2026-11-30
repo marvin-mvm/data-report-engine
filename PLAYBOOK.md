@@ -47,13 +47,49 @@ data → FAQ → Recommended (links to related live articles).
   invents a downward trend.
 - **Watch batch effects.** Group releases (a tract finaled on one day) distort medians; publish the
   figure without them alongside.
+- **A program label is not an event.** A disaster-recovery tag ("2025 WILDFIRE ... PROJECT") went on
+  any permit at an eligible property, including bathroom remodels and voluntary upgrades, and most of
+  that wording sat on revisions. Only explicit damage or repair wording counted as damage. The first
+  rough count said "four times" the usual level; the clean figure was 1.3–1.6 times.
+- **Template text states a rule, not a fact about the record.** Express-permit boilerplate printed
+  "Class A roof covering is required within [fire zone]" on every re-roof, wherever the house was.
+- **Regex traps in free text.** `\b` drops run-on text ("INCLUDEDRe-roof", "SB91 OF 2"), so end a
+  number with `(?!\d)` instead. Short phrases hide inside other words ("RE ROOF" in "ENTIRE ROOF").
+  Broad words catch unrelated work ("EARTHQUAKE" covered chimney repairs and gas valves). Search for
+  typos too, and re-run a recall search for records the rules missed after every rule change.
+  Combined permits list several jobs in one text: classify the whole text, multi-label.
+- **Numeric fields can hold the wrong unit.** A unit-count field had square footage typed in ("1,178
+  units" on one garage). Cap implausible values and require the text to agree.
+- **Codes carry prefixes.** Zone codes like `(T)(Q)RE20-1` or `[Q]R1-1` failed a naive zone test and
+  dropped 77 new houses. Strip the prefix runs first.
+- **Secondary sources re-report.** A state progress report's yearly totals included earlier permits
+  (12,334 vs 7,450). Quote only figures restricted to the year being measured.
+- **Merge same-place repeats.** Several permits on one parcel within a few months are usually one
+  job. Merge within a stated window (180 days) and say so in the method.
+- **Break label ties by frequency.** A stray all-caps spelling tied with the usual one and moved an
+  area's count. Pick the most common spelling.
+- **Test every superlative against other definitions.** A "lowest in seven years" held under one
+  definition of the category and failed under another, because the source's wording changed (one
+  phrase fell from ~300 uses a year to ~70). If it depends on the definition, drop the claim.
+- **Check a drop against every record type** before calling it a drop. The work may have moved to
+  another category.
 
 ## 3. Verification
 
 - **Independent re-implementation.** Rewrite the pipeline separately (a different language helps)
   and require **0 mismatches** on every published figure.
+- **Recount on the server.** Re-run the headline counts as queries against the portal's own API
+  (e.g. SoQL `count(*)` with the same filters). A gap is either a bug or an exclusion you have to
+  explain in the text.
 - **Generate the article from the data** (`report-kit/`). No figure is typed by hand, and `claim()`
   guards every sentence that states a pattern.
+- **Assert the hand-audit results.** Keep audit counts (e.g. 39 of 40 correct) as constants in the
+  article generator and assert them against the data, so a refresh that changes the population stops
+  the build until someone re-reads the samples.
+- **Finding titles are measurements** ("Re-roofs are 54% of remodel permits"), never interpretations.
+  Lint the prose for causal words before publishing.
+- **Final double check.** Before publishing, re-read every claim against the JSON one more time. The
+  last pass on one report removed a superlative, a false match and a reading the data contradicted.
 - **Preview** at desktop and 390px phone width: no horizontal page scroll, charts readable, one H1.
 - **Build the site locally** before publishing.
 
@@ -81,7 +117,9 @@ data → FAQ → Recommended (links to related live articles).
 - Generate editorial-style photography at 3:2. In the prompt, state: no logos, no brand marks, no
   lettering, no text, no people. Some video models reject real-estate scenes as IP and still charge.
 - **Look at it at full size before using it.** Image models draw real trademarks (a heat-pump maker's
-  logo, an excavator brand) and garbled text. Regenerate anything with a mark.
+  logo, an excavator brand) and garbled text. Check it in quarters at full resolution: small
+  lettering on packaging or a house number is easy to miss. Regenerate anything with a mark, text
+  or digits.
 - Downscale (`tools/cover.py`) and **host it on your own storage** (`engine/upload-image.mjs`).
   Never point at a vendor's CDN: their URLs keep working until the day they delete the bucket, and
   then every article breaks at once. When migrating, download the bytes, upload, confirm the new
@@ -119,3 +157,7 @@ data → FAQ → Recommended (links to related live articles).
   fail on CSV files; a reader proxy (`https://r.jina.ai/<url>` with `X-Return-Format: text`)
   fetches those for a remote check.
 - Cite primary sources and attribute every figure in the text.
+- If your own network can't load the live site (an ISP filter, a security product), check it through
+  the scraping API with caching off (`maxAge: 0`) rather than trusting a cached copy.
+- Node: never spread a large array into `Math.max(...rows)`. Past ~100k items it overflows the call
+  stack. Use `reduce`.
