@@ -90,6 +90,16 @@ data → FAQ → Recommended (links to related live articles).
 - **Do not compare across sources whose definitions differ.** A damage team's one-story/multi-story label
   disagreed with the city's own earlier records on about one parcel in four, so a striking "one-story
   houses come back two-story" figure was dropped.
+- **A yes/no flag is not the event it names.** A "solar" flag sat on panel-upgrade permits that only
+  energized panels installed under another permit, and was missing from some standard-plan installs.
+  Define the event from flag OR wording, then remove companions, reinstalls and revisions. Once further
+  rule changes move the total by under half a percent, stop tuning and hand-audit instead.
+- **A new matching rule needs its own audit.** An address fallback for lot splits first dropped the
+  street direction, and a 40-row audit found four false matches (816 W vs 816 E of the same street).
+  Keep the direction and require the parcel's map book to agree, then audit the matches again.
+- **Test a merge window both ways.** If repeats are merged within 180 days, also count how many jobs
+  follow an earlier one by 6–12 months and rerun the headline figures with a 365-day window. Publish
+  the sensitivity in the data and say which findings it leaves unchanged.
 - **Ground totals against the agencies' own published figures** (incident totals, officials' counts) and
   say why any gap exists.
 
@@ -102,6 +112,10 @@ data → FAQ → Recommended (links to related live articles).
   explain in the text.
 - **Generate the article from the data** (`report-kit/`). No figure is typed by hand, and `claim()`
   guards every sentence that states a pattern.
+- **Assertions catch false sentences, not only wrong numbers.** On one report they stopped the build on
+  two drafted claims that read naturally and were untrue (a share "rose every year" when one year
+  dipped, a month called the busiest on record when an earlier one was higher). Assert every pattern a
+  sentence states, and compute the comparison points from the data instead of typing them.
 - **Assert the hand-audit results.** Keep audit counts (e.g. 39 of 40 correct) as constants in the
   article generator and assert them against the data, so a refresh that changes the population stops
   the build until someone re-reads the samples.
