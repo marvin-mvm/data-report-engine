@@ -100,6 +100,13 @@ data → FAQ → Recommended (links to related live articles).
 - **Test a merge window both ways.** If repeats are merged within 180 days, also count how many jobs
   follow an earlier one by 6–12 months and rerun the headline figures with a 365-day window. Publish
   the sensitivity in the data and say which findings it leaves unchanged.
+- **Check what each count needs a permit for before comparing two counts.** Digging a new pool needed a grading permit
+  mainly on hillside lots, while filling in a pool needed one anywhere, so a citywide "new pools per pool filled in" ratio
+  compared different scopes. Read the agency's own rule, then compare only within the same scope (hillside with hillside).
+- **A match within N days either side is a floor for the latest records.** They have not had N days for a later event to
+  appear. Publish a backward-only version beside it and assert that the finding holds in both.
+- **Pull broadly, then filter, when the key word is often misspelled.** A server-side `like '%RETAINING%'` missed dozens of
+  spellings ("REATINING", "RATAINING", "RT WALL"). Pull every record that mentions the noun and apply the same rule locally.
 - **Ground totals against the agencies' own published figures** (incident totals, officials' counts) and
   say why any gap exists.
 
