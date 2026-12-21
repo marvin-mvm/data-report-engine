@@ -110,6 +110,17 @@ data → FAQ → Recommended (links to related live articles).
 - **Ground totals against the agencies' own published figures** (incident totals, officials' counts) and
   say why any gap exists.
 
+- **Abbreviations can mean two things.** In mechanical permits "HP" is both heat pump and horsepower (fee wording such
+  as "AC <= 25 HP compressor", motor sizes "1/2 HP"). Read samples of every abbreviation a rule relies on.
+- **When a text names several things, decide one primary type in a fixed order** and publish the order. A named item
+  may be the one being removed ("replace furnace with heat pump") or kept beside the new one, so never label a
+  mention as a switch without a hand-audited share.
+- **Identical one-line texts in bulk** (hundreds of the same description in a few areas) are worth counting and
+  reporting as their own figure, with the trend recomputed without them. If the data has no applicant field, never
+  say who filed them.
+- **Geographic label fields can disagree within one area** (a few permits in one plan area carrying another region).
+  Take each area's most common value, never the first one seen.
+
 ## 3. Verification
 
 - **Independent re-implementation.** Rewrite the pipeline separately (a different language helps)
