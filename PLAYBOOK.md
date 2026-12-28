@@ -120,6 +120,14 @@ data → FAQ → Recommended (links to related live articles).
   say who filed them.
 - **Geographic label fields can disagree within one area** (a few permits in one plan area carrying another region).
   Take each area's most common value, never the first one seen.
+- **Test a dataset for completeness before counting from it.** A city's certificate dataset held only 70-74% of the
+  certificates recorded on the permits themselves. Look up records from a second source in it, by year, area and type.
+  If the gap is even, shares can still be published, but not counts.
+- **Query endpoints can cut results without an error.** A state portal's SQL endpoint stopped at 32,000 rows, which made
+  its totals look about 40% low. Page by a unique id and compare the row count with a server-side `count(*)`.
+- **Prefix-matching labels can join two different places.** Folding every label into a longer one that starts with it put
+  "Central City" (downtown) into "Central City North". Keep a list of renamed areas, and read every label's final
+  assignment once. Show the most common spelling, since the longest one can be a typo.
 
 ## 3. Verification
 

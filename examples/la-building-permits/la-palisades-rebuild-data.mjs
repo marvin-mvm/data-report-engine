@@ -17,6 +17,7 @@
 //   node examples/la-building-permits/la-palisades-rebuild-data.mjs --out /tmp/x     # dry run
 //   node examples/la-building-permits/la-palisades-rebuild-data.mjs --cutoff 2026-12-31   # last day counted (default 2026-10-31)
 //   node examples/la-building-permits/la-palisades-rebuild-data.mjs --audit          # print classification samples
+//   node examples/la-building-permits/la-palisades-rebuild-data.mjs --dump f.json    # also write every rebuild permit (number, CAL FIRE parcel, kind, cofo_date)
 //
 // WHAT IS MEASURED. The unit is the PARCEL. A destroyed-house parcel is one where CAL FIRE recorded a
 // single-family residence (one-story or multi-story) as "Destroyed (>50%)" in the 2025 Palisades Fire, at a
@@ -97,6 +98,7 @@ const arg = (f, d) => { const i = process.argv.indexOf(f); return i > -1 && proc
 const OUT = resolve(ROOT, arg("--out", `public/data/${SLUG}`));
 const CUTOFF = arg("--cutoff", "2026-10-31");
 const AUDIT = process.argv.includes("--audit");
+const DUMP = process.argv.includes("--dump") ? process.argv[process.argv.indexOf("--dump") + 1] : null; // reconcile with other reports
 const FIRE = "2025-01-07";
 const HOUSE = new Set(["Single Family Residence Single Story", "Single Family Residence Multi Story"]);
 
@@ -226,6 +228,7 @@ const main = async () => {
   for (const p of since) { p.eff = effApn(p); if (p.eff && p.eff !== p.apn) addressMatched.push(p); }
   const onLots = since.filter((p) => p.eff);
   const rebAll = onLots.filter((p) => rebuildKind(p));                       // every rebuild permit
+  if (DUMP) writeFileSync(DUMP, JSON.stringify(rebAll.map((p) => ({ permit: p.permit_nbr, parcel: p.eff, kind: rebuildKind(p), cofo_date: p.cofo_date || null }))));
   const reb = rebAll.filter((p) => rebuildKind(p) === "new_house");          // new single-family-house rebuild permits
   const rebIds = new Set(reb.map((p) => p.permit_nbr));
   const rebParcels = new Set(rebAll.map((p) => p.eff));
