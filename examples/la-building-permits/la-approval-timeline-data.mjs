@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Rebuild the LA permit approval timeline dataset behind
-// /blog/los-angeles-permit-approval-timeline-report-2026.
+// Rebuilds a published report's dataset.
 //
 // Source: City of Los Angeles open data, dataset pi9x-tg5x
 // ("Building and Safety - Building Permits Issued from 2020 to Present").
@@ -35,15 +34,15 @@
 // issued on one day (2023-12-14) — a single subdivision, not a property of the area. Area
 // figures therefore exclude days where 5+ permits were issued in the same area.
 //
-// ⚠️ TRAP 4 — COMMUNITY PLAN AREA NAMES ARE NOT CLEAN. "Sherman Oaks-Studio City-Toluca
-// Lake-Cahuenga Pass" also appears truncated as "...-Cahuenga", and at least one row carries
-// two areas comma-joined. Normalise before grouping or the ranking is wrong.
+// ⚠️ TRAP 4 — COMMUNITY PLAN AREA NAMES ARE NOT CLEAN: several areas appear under shortened, upper-case or
+// comma-joined spellings. la-area-names.mjs merges them; without it Canoga Park loses 1 permit in 6.
 //
 // Keep the cutoff behind the extract date: permits enter the record days after issue, so a
 // cutoff too close to extraction undercounts the current year against settled prior years.
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { areaNormalizer } from "./la-area-names.mjs";
 
 const ROOT = process.cwd(); // run from the site root: output defaults to ./public/data/<slug>
 const SLUG = "los-angeles-permit-approval-timeline-report-2026";
@@ -53,7 +52,6 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const arg = (f, d) => { const i = process.argv.indexOf(f); return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const OUT = resolve(ROOT, arg("--out", `public/data/${SLUG}`));
 const [CM, CD] = arg("--cutoff", "9-30").split("-").map(Number);
-const PALISADES = "Brentwood - Pacific Palisades";
 const BATCH_MIN = 5;   // 5+ permits issued the same day in one area = a batch release
 const MIN_AREA_N = 25; // don't rank an area off a handful of permits
 
@@ -100,14 +98,6 @@ const med = (v) => { const s = [...v].sort((a, b) => a - b); const n = s.length;
 const quant = (v, p) => { const s = [...v].sort((a, b) => a - b);
   return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : null; };
 
-const normCpa = (c) => {
-  let x = (c || "").trim();
-  if (x.includes(",")) x = x.split(",")[0].trim();          // comma-joined multi-area rows
-  if (x.startsWith("Sherman Oaks-Studio City")) x = "Sherman Oaks-Studio City-Toluca Lake-Cahuenga Pass";
-  if (x.toUpperCase() === "BRENTWOOD-PACIFIC PALISADES") x = PALISADES;  // case/spacing variant
-  return x;
-};
-
 // The permit record labels these itself: work_desc on a post-January-2025 rebuild opens
 // "2025 WILDFIRE REBUILD" and many also carry an Executive Order eligibility note. That is
 // the record's own classification, not an inference of ours from geography or dates.
@@ -129,12 +119,13 @@ const main = async () => {
   const data = {};
   for (const [key, where] of SETS) {
     const raw = await fetchAll(where);
+    const norm = areaNormalizer(raw.map((r) => r.cpa));
     let dropped = 0;
     data[key] = raw.flatMap((r) => {
       const sub = day(r.submitted_date), iss = day(r.issue_date);
       if (!sub || !iss) { dropped++; return []; }
       if (iss < sub) { dropped++; return []; }             // guard: none today, never trust it
-      return [{ sub, iss, days: (iss - sub) / MS, cpa: normCpa(r.cpa), rebuild: isRebuild(r.work_desc) }];
+      return [{ sub, iss, days: (iss - sub) / MS, cpa: norm(r.cpa), rebuild: isRebuild(r.work_desc) }];
     });
     console.log(`  ${key}: ${data[key].length} usable (${dropped} dropped)`);
   }
@@ -222,7 +213,7 @@ const main = async () => {
       "The clock includes applicant time spent revising drawings and answering corrections; the record cannot separate applicant time from city time.",
       "Cohorts are grouped by issue year. Grouping by submitted year is biased because recently submitted applications that are still stuck have not been issued and so are missing from their own cohort; that version is published alongside as an illustration.",
       "Area figures exclude days where 5 or more permits were issued in the same area, which are batch releases of a single development.",
-      "Community plan area names were normalised: one area appears under a truncated second spelling, and some rows carry two areas comma-joined.",
+      "Community plan area names were normalised: several areas appear under shortened or alternative spellings, and some rows carry two areas comma-joined.",
       "Wildfire rebuilds are identified by the permit record's own work_desc label (\'2025 WILDFIRE REBUILD\'), not inferred from location or date. 1,207 such permits appear, all issued in 2025-2026 and almost entirely in one community plan area.",
       "Bldg-Alter/Repair permits are excluded: only 33.7% carry a submitted_date, because most are issued over the counter with no plan-check phase, so the third that do would select for the slow minority. Additions (99.9% coverage) are used as the third category instead.",
     ],

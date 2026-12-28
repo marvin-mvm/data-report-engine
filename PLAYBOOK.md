@@ -128,6 +128,9 @@ data → FAQ → Recommended (links to related live articles).
 - **Prefix-matching labels can join two different places.** Folding every label into a longer one that starts with it put
   "Central City" (downtown) into "Central City North". Keep a list of renamed areas, and read every label's final
   assignment once. Show the most common spelling, since the longest one can be a typo.
+- **When a data bug turns up in one report, test every report for it.** Run each script twice on the same cached download, once
+  with its own rule and once with the fixed one, and diff the outputs. To correct a published report without drift, replay the
+  download as of its original extract date and change only the rows whose old value reproduces exactly.
 
 ## 3. Verification
 

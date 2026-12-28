@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Rebuild the LA ADU permit dataset behind /blog/los-angeles-adu-permit-report-2026.
+// Rebuilds a published report's dataset.
 //
 // Source: City of Los Angeles open data, dataset pi9x-tg5x
 // ("Building and Safety - Building Permits Issued from 2020 to Present").
@@ -38,11 +38,12 @@
 // units). Hand-checked; nothing is merged.
 //
 // ⚠️ TRAP 6 — square_footage IS NOT USED. On new single-ADU buildings it matches a stated size only ~65%.
-// ⚠️ TRAP 7 — the cpa field has truncated duplicates of three areas; merge them.
+// ⚠️ TRAP 7 — area names are not clean: merged by la-area-names.mjs.
 // Declared valuation is not used: it is a fee figure.
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { areaNormalizer } from "./la-area-names.mjs";
 
 const ROOT = process.cwd(); // run from the site root: output defaults to ./public/data/<slug>
 const SLUG = "los-angeles-adu-permit-report-2026";
@@ -133,16 +134,6 @@ const r1 = (x) => (x === null ? null : Math.round(x * 10) / 10);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 const atFrac = (xs, q) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(q * (s.length - 1))]; };
 const inWindow = (iso) => iso.slice(5, 10) <= CUTOFF;
-const key = (s) => (s || "").toLowerCase().replace(/[^a-z]/g, "");
-function areaNormalizer(labels) {
-  const canon = [...new Set(labels.filter(Boolean).map((l) => l.split(", ")[0].trim()))].sort((a, b) => b.length - a.length);
-  const memo = new Map();
-  return (label) => {
-    if (!label) return null;
-    if (!memo.has(label)) { const f = label.split(", ")[0].trim(), k = key(f); memo.set(label, canon.find((c) => key(c) === k || key(c).startsWith(k)) ?? f); }
-    return memo.get(label);
-  };
-}
 const units = (xs) => xs.reduce((s, r) => s + r.adus + r.jadus, 0);
 
 // ---- main ---------------------------------------------------------------------------------------

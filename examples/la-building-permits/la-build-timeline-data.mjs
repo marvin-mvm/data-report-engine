@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Rebuild the LA home build timeline dataset behind
-// /blog/los-angeles-home-build-timeline-report-2026.
+// Rebuilds a published report's dataset.
 //
 // Source: City of Los Angeles open data, dataset pi9x-tg5x
 // ("Building and Safety - Building Permits Issued from 2020 to Present").
@@ -30,9 +29,9 @@
 // status (CofO Corrected / Permit Finaled / CofO in Progress) with no cofo_date to
 // measure from. They count as not-yet-complete here because there is no date.
 //
-// ⚠️ TRACT BUILDS PULL THE CITYWIDE MEDIAN DOWN. ~18% of completions sit in groups of 5+
+// ⚠️ TRACT BUILDS PULL THE CITYWIDE MEDIAN DOWN. ~19% of completions sit in groups of 5+
 // permits sharing one CofO date in one area — subdivision phases finaled together.
-// Chatsworth-Porter Ranch alone is ~19% of completed houses at a 13.0-month median.
+// Chatsworth-Porter Ranch alone is ~20% of completed houses at a 13.0-month median.
 // The citywide median and the ex-tract median are both published for that reason.
 //
 // use_desc 'Dwelling - Single Family' is the real new-house filter; permit_sub_type
@@ -41,6 +40,7 @@
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { areaNormalizer } from "./la-area-names.mjs";
 
 const ROOT = process.cwd(); // run from the site root: output defaults to ./public/data/<slug>
 const SLUG = "los-angeles-home-build-timeline-report-2026";
@@ -89,6 +89,7 @@ async function load(useDesc) {
     `SELECT permit_nbr, issue_date, cofo_date, status_desc, cpa, zip_code, valuation, square_footage
      WHERE permit_type='Bldg-New' AND use_desc='${useDesc}' LIMIT 50000`
   );
+  const norm = areaNormalizer(rows.map((r) => r.cpa));
   return rows.flatMap((r) => {
     const iss = day(r.issue_date);
     if (!iss) return [];
@@ -96,7 +97,7 @@ async function load(useDesc) {
     if (cof && cof < iss) cof = null; // guard: no such rows today, but never trust it
     return [{
       nbr: r.permit_nbr, iss, cof, status: r.status_desc || "",
-      cpa: (r.cpa || "").trim(), val: num(r.valuation), sqft: num(r.square_footage),
+      cpa: norm(r.cpa), val: num(r.valuation), sqft: num(r.square_footage),
     }];
   });
 }
@@ -196,7 +197,7 @@ const main = async () => {
     caveats: [
       "Excludes design, plan check and entitlement, which all precede permit issue.",
       "Completion shares are a floor: ~4% of 2020-22 permits have a finished-looking status but no cofo_date.",
-      "~18% of completions fall in groups of 5+ permits sharing a CofO date in one area (subdivision phases).",
+      "~19% of completions fall in groups of 5+ permits sharing a CofO date in one area (subdivision phases).",
       "Permit issue is not a construction start date, and a CofO is not a move-in date.",
     ],
     universe: Object.fromEntries(USES.map(([k]) => [k, data[k].length])),

@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Rebuild the LA home remodel permit dataset behind
-// /blog/los-angeles-home-remodel-permit-report-2026.
+// Rebuilds a published report's dataset.
 //
 // Source: City of Los Angeles open data, dataset pi9x-tg5x
 // ("Building and Safety - Building Permits Issued from 2020 to Present").
@@ -41,7 +40,7 @@
 // ineligible, EO-1, EO-8) on ANY permit at a fire-area property, including bathroom remodels and foundation
 // upgrades. Only explicit damage or repair wording counts as a fire-damage repair.
 //
-// ⚠️ TRAP 7 — the cpa field has truncated duplicates of three areas; merge them. Same-parcel permits
+// ⚠️ TRAP 7 — area names are not clean: merged by la-area-names.mjs. Same-parcel permits
 // for the same kinds of work within 180 days count once (re-pulled or split permits).
 //
 // Misspellings handled: KITCH* (KITCHECN, KITCHE, KITCHEM), powder rooms and showers as bathrooms.
@@ -50,6 +49,7 @@
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { areaNormalizer } from "./la-area-names.mjs";
 
 const ROOT = process.cwd(); // run from the site root: output defaults to ./public/data/<slug>
 const SLUG = "los-angeles-home-remodel-permit-report-2026";
@@ -115,20 +115,6 @@ const pct = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : null);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 const atFrac = (xs, q) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(q * (s.length - 1))] : null; };
 const inWindow = (iso) => iso.slice(5, 10) <= CUTOFF;
-const key = (s) => (s || "").toLowerCase().replace(/[^a-z]/g, "");
-function areaNormalizer(labels) {
-  const freq = new Map();
-  for (const l of labels.filter(Boolean)) { const f = l.split(", ")[0].trim(); freq.set(f, (freq.get(f) || 0) + 1); }
-  // Longest first so truncated names fold into the full one; ties go to the most common spelling
-  // ("Wilshire" 5,996 vs a stray "WILSHIRE" 1), so the label can't flip with row order.
-  const canon = [...freq.keys()].sort((a, b) => b.length - a.length || freq.get(b) - freq.get(a) || (a < b ? -1 : 1));
-  const memo = new Map();
-  return (label) => {
-    if (!label) return null;
-    if (!memo.has(label)) { const f = label.split(", ")[0].trim(), k = key(f); memo.set(label, canon.find((c) => key(c) === k || key(c).startsWith(k)) ?? f); }
-    return memo.get(label);
-  };
-}
 const tally = (xs) => Object.fromEntries(KEYS.map((k) => [k, xs.filter((r) => r.c.includes(k)).length]));
 
 // ---- main ---------------------------------------------------------------------------------------

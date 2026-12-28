@@ -1,4 +1,4 @@
-// Rebuilds a published report's dataset:
+// Rebuilds a published report's dataset.
 // heating and cooling (HVAC) permits at houses, sorted by the equipment the permit text names (heat pump, mini split,
 // furnace, wall heater, air conditioner), plus water heater permits (heat pump, tankless), for every year from 2020,
 // cut to the same window (Jan 1 – CUTOFF) so a partial year is compared like-for-like.
@@ -44,12 +44,11 @@
 // ⚠️ TRAP 7 — WATER HEATERS. "HYBRID" water heaters are heat pump water heaters; "HP" here has the same horsepower
 // trap. Water heater swaps are often done without any permit, so these counts are permits, not installs.
 //
-// ⚠️ TRAP 8 — AREA NAMES. The cpa field has truncated spellings, folded by prefix, plus reordered or retired names in
-// RENAMED_AREAS. Ties go to the most common spelling.
+// ⚠️ TRAP 8 — AREA NAMES are not clean: merged by la-area-names.mjs.
 
 import { writeFileSync, mkdirSync } from "node:fs";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { areaNormalizer } from "./la-area-names.mjs";
 
 const ROOT = process.cwd(); // run from the site root: output defaults to ./public/data/<slug>
 const SLUG = "los-angeles-home-heat-pump-hvac-permit-report-2026";
@@ -130,26 +129,6 @@ const day = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))
 const pct = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : null);
 const chg = (a, b) => (b ? Math.round((1000 * (a - b)) / b) / 10 : null);
 const inWindow = (iso) => iso.slice(5, 10) <= CUTOFF;
-const key = (s) => (s || "").toLowerCase().replace(/[^a-z]/g, "");
-const RENAMED_AREAS = {
-  "Mission Hills - North Hills - Panorama City": "Mission Hills - Panorama City - North Hills",
-  "Sunland-La Tuna Cyn-Lakevw Ter-Shadow Hls-Tuj": "Sunland-E LaTuna Cyn-Lakevw Ter-Shadow Hls-Tujunga",
-  "Central City": "Downtown",
-  "South Central Los Angeles": "South Los Angeles",
-};
-const RENAMED = new Map(Object.entries(RENAMED_AREAS).map(([a, b]) => [key(a), b]));
-function areaNormalizer(labels) {
-  const first = (l) => { const f = l.split(", ")[0].trim(); return RENAMED.get(key(f)) ?? f; };
-  const freq = new Map();
-  for (const l of labels.filter(Boolean)) { const f = first(l); freq.set(f, (freq.get(f) || 0) + 1); }
-  const canon = [...freq.keys()].sort((a, b) => b.length - a.length || freq.get(b) - freq.get(a) || (a < b ? -1 : 1));
-  const memo = new Map();
-  return (label) => {
-    if (!label) return null;
-    if (!memo.has(label)) { const f = first(label), k = key(f); memo.set(label, canon.find((c) => key(c) === k || key(c).startsWith(k)) ?? f); }
-    return memo.get(label);
-  };
-}
 const csv = (rows) => {
   const cols = Object.keys(rows[0]);
   const esc = (v) => (v === null || v === undefined ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));

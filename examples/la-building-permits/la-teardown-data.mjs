@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Rebuild the LA teardown & replacement dataset behind
-// /blog/los-angeles-teardown-replacement-report-2026.
+// Rebuilds a published report's dataset.
 //
 // Source: City of Los Angeles open data, dataset pi9x-tg5x
 // ("Building and Safety - Building Permits Issued from 2020 to Present").
@@ -39,6 +38,7 @@
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { areaNormalizer } from "./la-area-names.mjs";
 
 const ROOT = process.cwd(); // run from the site root: output defaults to ./public/data/<slug>
 const SLUG = "los-angeles-teardown-replacement-report-2026";
@@ -97,13 +97,14 @@ const main = async () => {
     "permit_nbr, apn, issue_date, cpa");
   const newRaw = await fetchAll(`permit_type='Bldg-New'`, "permit_nbr, apn, issue_date, use_desc");
 
+  const norm = areaNormalizer(demoRaw.map((r) => r.cpa));
   // trap 1 — one row per parcel, earliest demolition
   const parcelsMap = new Map();
   for (const r of demoRaw) {
     if (!r.apn || !r.issue_date) continue;
     const iss = day(r.issue_date);
     const cur = parcelsMap.get(r.apn);
-    if (!cur || iss < cur.iss) parcelsMap.set(r.apn, { apn: r.apn, iss, cpa: (r.cpa || "").trim() });
+    if (!cur || iss < cur.iss) parcelsMap.set(r.apn, { apn: r.apn, iss, cpa: norm(r.cpa) });
   }
   const parcels = [...parcelsMap.values()];
   console.log(`  ${parcels.length} parcels from ${demoRaw.length} demolition permits`);

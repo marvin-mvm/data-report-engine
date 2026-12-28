@@ -16,7 +16,7 @@ run, because regenerating in place without regenerating the article desyncs the 
 
 | Script | Measures | Traps it handles |
 |---|---|---|
-| `la-permit-data.mjs` | New single-family houses, ADUs and alterations by year and area | Matched window; "Bldg-New / 1 or 2 Family Dwelling" includes ADUs, garages and sheds (use `use_desc`); truncated, reordered and retired area names are merged by `areaNormalizer()`, audited on every label in three datasets: the version to copy |
+| `la-permit-data.mjs` | New single-family houses, ADUs and alterations by year and area | Matched window; "Bldg-New / 1 or 2 Family Dwelling" includes ADUs, garages and sheds (use `use_desc`); truncated, reordered and retired area names are merged by the shared `la-area-names.mjs`, audited on every label in three datasets (import it in any new script) |
 | `la-build-timeline-data.mjs` | Permit issue → certificate of occupancy | Survivorship: completion as a fixed-horizon share of a whole cohort; completion is a floor; tract batches pull the median down |
 | `la-approval-timeline-data.mjs` | Application → permit issue | Only issued permits exist in the source; cohort by issue year, never application year; batch releases distort area medians; field coverage decides which categories are measurable |
 | `la-teardown-data.mjs` | Demolished houses and what replaced them | The unit is the parcel, not the permit; demolition is often not the first step; a label changed mid-2025; lot merges change the parcel number |
